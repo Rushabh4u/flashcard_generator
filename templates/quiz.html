@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-icon">❓</div>
+            <h1>Practice Quiz</h1>
+            <p class="subtitle">Test your knowledge</p>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">📝 {{ quiz|length }} Questions</h2>
+            
+            {% for q in quiz %}
+            <div class="quiz-card">
+                <p class="quiz-question">{{ loop.index }}. {{ q.question }}</p>
+                
+                <div class="quiz-options">
+                    {% for opt in q.options %}
+                    <label class="quiz-option">
+                        <input type="radio" name="q{{ loop.index0 }}" value="{{ loop.index }}">
+                        <span>{{ loop.index }}. {{ opt[:120] }}{% if opt|length > 120 %}...{% endif %}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                <div class="quiz-answer" style="display: none;">
+                    <p style="color: #14b8a6; font-weight: 600;">✓ Correct Answer: Option {{ q.correct_index }}</p>
+                </div>
+            </div>
+            {% endfor %}
+
+            <button onclick="checkAnswers()" class="btn-primary" style="margin-top: 20px;">
+                ✅ Check Answers
+            </button>
+
+            <div class="download-buttons" style="margin-top: 30px;">
+                <a href="/results" class="btn-secondary">🔙 Back to Results</a>
+                <a href="/" class="btn-secondary">🏠 Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkAnswers() {
+            document.querySelectorAll('.quiz-answer').forEach(answer => {
+                answer.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>

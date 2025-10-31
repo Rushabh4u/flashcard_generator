@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Smart Flashcard Builder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-icon">🎓</div>
+            <h1>Flashcards Generated Successfully!</h1>
+            <p class="subtitle">Your AI-powered study materials are ready</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">{{ stats.total_cards }}</div>
+                <div class="stat-label">Flashcards</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-number">{{ stats.estimated_time }}</div>
+                <div class="stat-label">Minutes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-number">{{ stats.reviews_needed }}</div>
+                <div class="stat-label">Reviews</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-number">{{ stats.mastery_days }}</div>
+                <div class="stat-label">Days to Master</div>
+            </div>
+        </div>
+
+        <!-- Full Transcript -->
+        <div class="glass-card">
+            <h2 class="section-title">🎙️ Full Transcript</h2>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 15px;">
+                <small><i>Note: Non-English videos are automatically translated to English for better flashcard quality</i></small>
+            </p>
+            <div class="transcript-box">
+                {{ transcript }}
+            </div>
+        </div>
+
+        <!-- Keywords Section -->
+        <div class="glass-card">
+            <h2 class="section-title">🔑 Top Keywords ({{ keywords|length }})</h2>
+            <div class="keywords-container">
+                {% for kw in keywords %}
+                <div class="keyword-pill">{{ kw }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Flashcards Section -->
+        <div class="glass-card">
+            <h2 class="section-title">📚 Generated Flashcards ({{ cards|length }})</h2>
+            {% for card in cards %}
+            <div class="flashcard">
+                <div class="flashcard-number">{{ loop.index }}</div>
+                <div class="question">{{ card.question }}</div>
+                <div class="answer">{{ card.answer }}</div>
+                {% if card.keyword %}
+                <div class="keyword-badge">{{ card.keyword }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="glass-card">
+            <h2 class="section-title">🎯 Next Steps</h2>
+            <div class="download-buttons">
+                <a href="/download.pdf" class="btn-download">
+                    📄 Download PDF
+                </a>
+                <a href="/quiz" class="btn-secondary">
+                    ❓ Practice Quiz
+                </a>
+                <a href="/" class="btn-secondary">
+                    🏠 Home
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

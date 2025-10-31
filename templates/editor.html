@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Editor - Smart Flashcard Builder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Manual Flashcard Editor</h1>
+            <p class="subtitle">Create flashcards manually without AI</p>
+        </div>
+
+        <div class="card">
+            <div id="flashcardList"></div>
+            
+            <button onclick="addFlashcard()" class="btn btn-primary" style="margin-top: 20px;">
+                ➕ Add Flashcard
+            </button>
+            
+            <button onclick="exportPDF()" class="btn btn-secondary" style="margin-top: 20px;">
+                📄 Export to PDF
+            </button>
+        </div>
+
+        <div class="footer">
+            <a href="/">🔙 Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        let flashcards = [];
+        
+        function addFlashcard() {
+            const id = Date.now();
+            flashcards.push({ id, question: '', answer: '' });
+            renderFlashcards();
+        }
+        
+        function removeFlashcard(id) {
+            flashcards = flashcards.filter(f => f.id !== id);
+            renderFlashcards();
+        }
+        
+        function renderFlashcards() {
+            const list = document.getElementById('flashcardList');
+            list.innerHTML = flashcards.map((card, index) => `
+                <div class="flashcard" style="margin-bottom: 20px;">
+                    <div class="flashcard-number">${index + 1}</div>
+                    <div class="form-group">
+                        <label>Question</label>
+                        <input type="text" placeholder="Enter question..." 
+                               value="${card.question}"
+                               oninput="flashcards[${index}].question = this.value"
+                               style="margin-bottom: 15px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Answer</label>
+                        <textarea placeholder="Enter answer..." rows="3"
+                                  oninput="flashcards[${index}].answer = this.value"
+                                  style="width: 100%; padding: 14px; background: rgba(15, 23, 42, 0.6); border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: var(--text-light); font-size: 1rem; resize: vertical;">${card.answer}</textarea>
+                    </div>
+                    <button onclick="removeFlashcard(${card.id})" 
+                            style="background: rgba(239, 68, 68, 0.3); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">
+                        🗑️ Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function exportPDF() {
+            if (flashcards.length === 0) {
+                alert('Please add at least one flashcard!');
+                return;
+            }
+            
+            fetch('/export_manual', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ flashcards })
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'manual_flashcards.pdf';
+                a.click();
+            });
+        }
+        
+        // Initialize with one card
+        addFlashcard();
+    </script>
+</body>
+</html>

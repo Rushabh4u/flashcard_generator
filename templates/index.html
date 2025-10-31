@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Flashcard Builder - AI Learning Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-icon">🎓</div>
+            <h1>Smart Flashcard Builder</h1>
+            <p class="subtitle">Transform Any Lecture into Study Materials with AI</p>
+        </div>
+
+        {% if error %}
+        <div class="alert-error">
+            <strong>⚠️ Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="glass-card">
+            <form action="/process" method="POST" enctype="multipart/form-data" id="uploadForm">
+                
+                <div class="form-group">
+                    <label class="form-label">📁 Upload Video/Audio File</label>
+                    <div class="file-upload-area">
+                        <input type="file" name="video_file" id="video_file" accept="audio/*,video/*">
+                        <div class="upload-content">
+                            <div class="upload-icon">📤</div>
+                            <div class="upload-text">Click or Drag File Here</div>
+                            <div class="upload-hint">MP3, MP4, M4A, WAV, WebM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🔗 YouTube Video URL</label>
+                    <input type="text" name="youtube_url" id="youtube_url" 
+                           placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+
+                <!-- Hidden field - always use base model -->
+                <input type="hidden" name="whisper_model" value="base">
+
+                <div class="form-group">
+                    <label class="form-label">🔑 Number of Keywords</label>
+                    <input type="number" name="top_n" id="top_n" min="5" max="50" value="25">
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    ✨ Generate Flashcards
+                </button>
+            </form>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Smart Q&A</h3>
+                <p>AI generates intelligent questions</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>3 Languages</h3>
+                <p>Hindi, Gujarati, English </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>High Accuracy</h3>
+                <p>Only relevant educational content</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📄</div>
+                <h3>PDF Export</h3>
+                <p>Professional study materials</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function() {
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<span class="spinner"></span> Processing...';
+            btn.disabled = true;
+        });
+
+        document.getElementById('video_file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.querySelector('.upload-text').textContent = '✅ ' + fileName;
+            }
+        });
+    </script>
+</body>
+</html>
